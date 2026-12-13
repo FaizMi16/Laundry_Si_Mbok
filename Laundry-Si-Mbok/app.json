@@ -26,6 +26,11 @@
       "expo-status-bar",
       "expo-font",
       "expo-web-browser"
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "23161592-a577-4563-bc0a-9ee6f7ccca21"
+      }
+    }
   }
 }
