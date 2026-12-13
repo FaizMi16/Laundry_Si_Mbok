@@ -20,13 +20,15 @@ const AuthContext = createContext(null);
 
 const JUDUL_ADMIN = 'Pemilik & admin gerai';
 
-// Jalur login Google. true = lewat proxy Expo (auth.expo.io), cara di modul praktikum; halaman proxy bisa
-// meminta ketukan manual "Return to the app". false = Supabase langsung mengembalikan ke Expo Go (butuh Redirect
-// URL exp://** di Supabase); di sebagian HP tab browser macet loading. Bila satu jalur bermasalah, coba yang lain.
+// Jalur login Google, dipilih OTOMATIS:
+// - Expo Go (terhubung ke Metro): lewat proxy Expo (auth.expo.io) bila PAKAI_PROXY true, cara di modul praktikum.
+// - APK hasil EAS Build (tidak ada Metro): Supabase langsung mengembalikan ke aplikasi lewat scheme laundrysimbok://
+//   (Redirect URL laundrysimbok://** sudah ada di Supabase). Proxy tidak dipakai di APK.
 const PAKAI_PROXY = true;
 const PROXY_URL = 'https://auth.expo.io/@anonymous/Laundry-Si-Mbok';
 
-// Perangkat uji = Expo Go. Ubah ke false bila nanti memakai development build / aplikasi rilis.
+// Alamat exp://<ip>:<port> hanya dipakai bila ada Metro (Expo Go). Di APK alamat Metro tidak ada, jadi otomatis
+// memakai scheme aplikasi. Ubah ke false untuk memaksa scheme aplikasi.
 const UJI_DI_EXPO_GO = true;
 
 /** Alamat Metro (mis. 192.168.101.9:8081), diambil dari konfigurasi Expo atau alamat bundle JS. */
@@ -140,14 +142,15 @@ export function AuthProvider({ children }) {
   const masukGoogle = useCallback(async () => {
     try {
       const returnUrl = buatReturnUrl();
-      console.log('[google] returnUrl:', returnUrl, '| proxy:', PAKAI_PROXY);
+      const pakaiProxy = PAKAI_PROXY && Boolean(alamatMetro()); // APK: tanpa proxy
+      console.log('[google] returnUrl:', returnUrl, '| proxy:', pakaiProxy);
       const { data, error } = await supabase.auth.signInWithOAuth({
         provider: 'google',
-        options: { redirectTo: PAKAI_PROXY ? PROXY_URL : returnUrl, skipBrowserRedirect: true },
+        options: { redirectTo: pakaiProxy ? PROXY_URL : returnUrl, skipBrowserRedirect: true },
       });
       if (error || !data?.url) return { ok: false, error: 'Tidak bisa membuka Google. Coba lagi.' };
 
-      const bukaUrl = PAKAI_PROXY
+      const bukaUrl = pakaiProxy
         ? `${PROXY_URL}/start?${new URLSearchParams({ authUrl: data.url, returnUrl }).toString()}`
         : data.url;
       // Di Android, tab browser sering tertutup SEBELUM URL kembali tiba di aplikasi, sehingga hasilnya
