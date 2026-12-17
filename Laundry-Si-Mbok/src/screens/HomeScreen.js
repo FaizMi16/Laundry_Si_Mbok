@@ -12,16 +12,16 @@ import { HeroScrollTemplate } from '../components/templates';
 export default function HomeScreen({ navigation }) {
   const { user } = useUser();
   const { activeServices } = useCatalog();
-  const { active } = useMyOrders(user.id);
+  const { all, active } = useMyOrders(user.id);
   const recommendedServices = useMemo(
     () =>
       getRecommendedServices({
         services: activeServices,
-        orders: active,
+        orders: all,
         userId: user?.id,
         limit: 3,
       }),
-    [activeServices, active, user?.id]
+    [activeServices, all, user?.id]
   );
 
   return (

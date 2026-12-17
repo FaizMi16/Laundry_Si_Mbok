@@ -4,7 +4,7 @@ export function getRecommendedServices({
   userId = null,
   limit = 4,
 }) {
-  const activeServices = (services || []).filter((s) => s && s.aktif !== false);
+  const activeServices = (services || []).filter((s) => s && (s.active ?? s.aktif) !== false);
   if (activeServices.length === 0) return [];
 
   const orderList = Array.isArray(orders) ? orders : [];
@@ -29,7 +29,7 @@ export function getRecommendedServices({
       (srv) =>
         (serviceId && String(srv.id) === String(serviceId)) ||
         (serviceName &&
-          String(srv.nama || '')
+          String(srv.name ?? srv.nama ?? '')
             .trim()
             .toLowerCase() === serviceName)
     );
@@ -38,7 +38,7 @@ export function getRecommendedServices({
     globalCounts.set(matched.id, (globalCounts.get(matched.id) || 0) + 1);
 
     const orderUserId =
-      order?.userId ?? order?.pelangganId ?? order?.pelanggan_id ?? null;
+      order?.customer?.id ?? order?.userId ?? order?.pelangganId ?? order?.pelanggan_id ?? null;
     if (userId && orderUserId && String(orderUserId) === String(userId)) {
       userCounts.set(matched.id, (userCounts.get(matched.id) || 0) + 1);
     }

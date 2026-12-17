@@ -79,9 +79,9 @@ export default function RecommendationCarousel({ services = [], onSelect }) {
                 {srv.nama || srv.name || 'Layanan'}
               </AppText>
 
-              {!!srv.deskripsi && (
+              {!!(srv.desc ?? srv.deskripsi) && (
                 <AppText variant="caption" style={styles.carouselDesc} numberOfLines={2}>
-                  {srv.deskripsi}
+                  {srv.desc ?? srv.deskripsi}
                 </AppText>
               )}
 
@@ -91,8 +91,8 @@ export default function RecommendationCarousel({ services = [], onSelect }) {
                     Tarif layanan
                   </AppText>
                   <AppText variant="subtitle" style={styles.carouselPrice}>
-                    Rp {Number(srv.harga || 0).toLocaleString('id-ID')}
-                    {srv.satuan ? `/${srv.satuan}` : ''}
+                    Rp {Number(srv.price ?? srv.harga ?? 0).toLocaleString('id-ID')}
+                    {(srv.unit ?? srv.satuan) ? `/${srv.unit ?? srv.satuan}` : ''}
                   </AppText>
                 </View>
 
